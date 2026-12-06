@@ -63,6 +63,7 @@ def stamp_list(request):
         'source': 'files', 'files': read_all_files(),
     })
 
-    def stamp_search(request):
+
+def stamp_search(request):
     stamps = search_stamps(request.GET.get('q', ''))
     return render(request, 'stamps/_stamp_rows.html', {'stamps': stamps})
