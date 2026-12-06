@@ -1,17 +1,39 @@
 {% extends 'stamps/base.html' %}
 {% block content %}
-<h1>{{ title }}</h1>
-<form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %}>
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">{{ button }}</button>
-</form>
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h3 mb-4">{{ title }}</h1>
+        <form method="post" {% if multipart %}enctype="multipart/form-data"{% endif %}>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+              {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+            </div>
+          {% endif %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}
+                <div class="text-danger small mt-1">{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary">{{ button }}</button>
+          <a href="{% url 'stamp_list' %}?source=db" class="btn btn-outline-secondary">Отмена</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
   const storage = document.getElementById('id_storage');
   const fileFormat = document.getElementById('id_file_format');
   if (storage && fileFormat) {
-    const row = fileFormat.closest('p');
+    const row = fileFormat.closest('.mb-3');
     const toggle = () => { row.style.display = storage.value === 'file' ? '' : 'none'; };
     storage.addEventListener('change', toggle);
     toggle();

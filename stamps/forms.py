@@ -15,7 +15,18 @@ FORMAT_CHOICES = [
 MAX_UPLOAD_SIZE = 1024 * 1024  # 1 МБ
 
 
-class StampForm(forms.Form):
+class BootstrapFormMixin:
+    """Добавляет полям формы CSS-классы Bootstrap."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            widget = field.widget
+            css = 'form-select' if isinstance(widget, forms.Select) else 'form-control'
+            widget.attrs['class'] = f"{widget.attrs.get('class', '')} {css}".strip()
+
+
+class StampForm(BootstrapFormMixin, forms.Form):
     title = forms.CharField(label='Название марки', max_length=100)
     country = forms.CharField(label='Страна', max_length=60)
     year = forms.IntegerField(label='Год выпуска', min_value=1840)
@@ -57,7 +68,8 @@ class StampSaveForm(StampForm):
             self.add_error('file_format', 'Выберите формат файла.')
         return cleaned
 
-class StampEditForm(forms.ModelForm):
+
+class StampEditForm(BootstrapFormMixin, forms.ModelForm):
     year = forms.IntegerField(label='Год выпуска', min_value=1840)
     face_value = forms.DecimalField(
         label='Номинал', min_value=Decimal('0.01'),
@@ -81,7 +93,8 @@ class StampEditForm(forms.ModelForm):
             raise ValidationError('Год не может быть в будущем.')
         return year
 
-class UploadForm(forms.Form):
+
+class UploadForm(BootstrapFormMixin, forms.Form):
     file = forms.FileField(label='Файл JSON или XML')
 
     def clean_file(self):

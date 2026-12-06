@@ -1,28 +1,34 @@
 {% extends 'stamps/base.html' %}
 {% block content %}
-<h1>Коллекция марок</h1>
-<p>
-  Источник данных:
-  <a href="{% url 'stamp_list' %}?source=files">{% if source == 'files' %}<b>Файлы JSON/XML</b>{% else %}Файлы JSON/XML{% endif %}</a>
-  |
-  <a href="{% url 'stamp_list' %}?source=db">{% if source == 'db' %}<b>База данных</b>{% else %}База данных{% endif %}</a>
-</p>
+<h1 class="h3 mb-3">Коллекция марок</h1>
+
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item">
+    <a class="nav-link {% if source == 'files' %}active{% endif %}" href="{% url 'stamp_list' %}?source=files">Файлы JSON/XML</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if source == 'db' %}active{% endif %}" href="{% url 'stamp_list' %}?source=db">База данных</a>
+  </li>
+</ul>
 
 {% if source == 'db' %}
-  <p>
-    <input type="search" id="search-input" placeholder="Поиск по названию, стране, серии, описанию" size="50">
-  </p>
-  <table>
-    <thead>
-      <tr>
-        <th>Название</th><th>Страна</th><th>Год</th><th>Номинал</th>
-        <th>Серия</th><th>Состояние</th><th>Описание</th><th>Действия</th>
-      </tr>
-    </thead>
-    <tbody id="stamp-rows">
-      {% include 'stamps/_stamp_rows.html' %}
-    </tbody>
-  </table>
+  <div class="mb-3">
+    <input type="search" id="search-input" class="form-control"
+           placeholder="Поиск по названию, стране, серии, описанию">
+  </div>
+  <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle bg-white border">
+      <thead class="table-dark">
+        <tr>
+          <th>Название</th><th>Страна</th><th>Год</th><th>Номинал</th>
+          <th>Серия</th><th>Состояние</th><th>Описание</th><th>Действия</th>
+        </tr>
+      </thead>
+      <tbody id="stamp-rows">
+        {% include 'stamps/_stamp_rows.html' %}
+      </tbody>
+    </table>
+  </div>
 
   <script>
     const searchInput = document.getElementById('search-input');
@@ -45,26 +51,32 @@
   </script>
 {% else %}
   {% for file in files %}
-    <h3>{{ file.name }} ({{ file.format }})</h3>
+    <h2 class="h5 mt-4">{{ file.name }} <span class="badge text-bg-secondary">{{ file.format }}</span></h2>
     {% if file.error %}
-      <p class="msg error">Файл повреждён или не соответствует формату: {{ file.error }}</p>
+      <div class="alert alert-danger">Файл повреждён или не соответствует формату: {{ file.error }}</div>
     {% else %}
-      <table>
-        <tr>
-          <th>Название</th><th>Страна</th><th>Год</th><th>Номинал</th>
-          <th>Серия</th><th>Состояние</th><th>Описание</th>
-        </tr>
-        {% for s in file.stamps %}
-        <tr>
-          <td>{{ s.title }}</td><td>{{ s.country }}</td><td>{{ s.year }}</td>
-          <td>{{ s.face_value }}</td><td>{{ s.series }}</td>
-          <td>{{ s.condition_label }}</td><td>{{ s.description }}</td>
-        </tr>
-        {% endfor %}
-      </table>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle bg-white border">
+          <thead class="table-dark">
+            <tr>
+              <th>Название</th><th>Страна</th><th>Год</th><th>Номинал</th>
+              <th>Серия</th><th>Состояние</th><th>Описание</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in file.stamps %}
+            <tr>
+              <td>{{ s.title }}</td><td>{{ s.country }}</td><td>{{ s.year }}</td>
+              <td>{{ s.face_value }}</td><td>{{ s.series }}</td>
+              <td>{{ s.condition_label }}</td><td>{{ s.description }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     {% endif %}
   {% empty %}
-    <p>На сервере нет ни одного файла с данными. Добавьте марку через форму или загрузите файл.</p>
+    <div class="alert alert-info">На сервере нет ни одного файла с данными. Добавьте марку через форму или загрузите файл.</div>
   {% endfor %}
 {% endif %}
 {% endblock %}

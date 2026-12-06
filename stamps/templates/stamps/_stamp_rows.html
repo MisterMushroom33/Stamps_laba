@@ -3,15 +3,15 @@
   <td>{{ s.title }}</td><td>{{ s.country }}</td><td>{{ s.year }}</td>
   <td>{{ s.face_value }}</td><td>{{ s.series }}</td>
   <td>{{ s.get_condition_display }}</td><td>{{ s.description }}</td>
-  <td>
-    <a href="{% url 'stamp_edit' s.pk %}">Изменить</a>
-    <form method="post" action="{% url 'stamp_delete' s.pk %}" style="display:inline"
+  <td class="text-nowrap">
+    <a href="{% url 'stamp_edit' s.pk %}" class="btn btn-sm btn-outline-primary">Изменить</a>
+    <form method="post" action="{% url 'stamp_delete' s.pk %}" class="d-inline"
           onsubmit="return confirm('Удалить марку?');">
       {% csrf_token %}
-      <button type="submit">Удалить</button>
+      <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
     </form>
   </td>
 </tr>
 {% empty %}
-<tr><td colspan="8">Записей не найдено.</td></tr>
+<tr><td colspan="8" class="text-center text-muted py-4">Записей не найдено.</td></tr>
 {% endfor %}
