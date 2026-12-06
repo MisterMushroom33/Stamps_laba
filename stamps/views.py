@@ -1,10 +1,11 @@
 from pathlib import Path
 
 from django.contrib import messages
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 
-from .forms import StampSaveForm, UploadForm
+from .forms import StampEditForm, StampSaveForm, UploadForm
 from .models import Stamp
 from .services import (PARSERS, DataError, read_all_files,
                        save_stamps, save_to_db, search_stamps,
@@ -67,3 +68,23 @@ def stamp_list(request):
 def stamp_search(request):
     stamps = search_stamps(request.GET.get('q', ''))
     return render(request, 'stamps/_stamp_rows.html', {'stamps': stamps})
+
+
+def stamp_edit(request, pk):
+    stamp = get_object_or_404(Stamp, pk=pk)
+    form = StampEditForm(request.POST or None, instance=stamp)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Изменения сохранены.')
+        return redirect(reverse('stamp_list') + '?source=db')
+    return render(request, 'stamps/form.html', {
+        'form': form, 'title': 'Редактировать марку', 'button': 'Сохранить',
+    })
+
+
+@require_POST
+def stamp_delete(request, pk):
+    stamp = get_object_or_404(Stamp, pk=pk)
+    stamp.delete()
+    messages.success(request, f'Марка «{stamp.title}» удалена.')
+    return redirect(reverse('stamp_list') + '?source=db')

@@ -3,9 +3,9 @@ from decimal import Decimal
 from pathlib import Path
 
 from django import forms
-from django.core.exceptions import ValidationError
+from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 
-from .models import CONDITION_CHOICES
+from .models import CONDITION_CHOICES, Stamp
 
 FORMAT_CHOICES = [
     ('json', 'JSON'),
@@ -57,6 +57,29 @@ class StampSaveForm(StampForm):
             self.add_error('file_format', 'Выберите формат файла.')
         return cleaned
 
+class StampEditForm(forms.ModelForm):
+    year = forms.IntegerField(label='Год выпуска', min_value=1840)
+    face_value = forms.DecimalField(
+        label='Номинал', min_value=Decimal('0.01'),
+        max_digits=10, decimal_places=2,
+    )
+
+    class Meta:
+        model = Stamp
+        fields = ['title', 'country', 'year', 'face_value',
+                  'series', 'condition', 'description']
+        widgets = {'description': forms.Textarea(attrs={'rows': 3})}
+        error_messages = {
+            NON_FIELD_ERRORS: {
+                'unique_together': 'Такая марка уже есть в базе данных.',
+            },
+        }
+
+    def clean_year(self):
+        year = self.cleaned_data['year']
+        if year > date.today().year:
+            raise ValidationError('Год не может быть в будущем.')
+        return year
 
 class UploadForm(forms.Form):
     file = forms.FileField(label='Файл JSON или XML')
