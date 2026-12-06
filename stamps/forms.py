@@ -5,10 +5,7 @@ from pathlib import Path
 from django import forms
 from django.core.exceptions import ValidationError
 
-CONDITION_CHOICES = [
-    ('new', 'Негашёная'),
-    ('used', 'Гашёная'),
-]
+from .models import CONDITION_CHOICES
 
 FORMAT_CHOICES = [
     ('json', 'JSON'),
