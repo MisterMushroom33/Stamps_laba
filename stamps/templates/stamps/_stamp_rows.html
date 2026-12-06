@@ -1,0 +1,9 @@
+{% for s in stamps %}
+<tr>
+  <td>{{ s.title }}</td><td>{{ s.country }}</td><td>{{ s.year }}</td>
+  <td>{{ s.face_value }}</td><td>{{ s.series }}</td>
+  <td>{{ s.get_condition_display }}</td><td>{{ s.description }}</td>
+</tr>
+{% empty %}
+<tr><td colspan="7">Записей не найдено.</td></tr>
+{% endfor %}

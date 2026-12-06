@@ -7,7 +7,8 @@ from django.urls import reverse
 from .forms import StampSaveForm, UploadForm
 from .models import Stamp
 from .services import (PARSERS, DataError, read_all_files,
-                       save_stamps, save_to_db, validate_items)
+                       save_stamps, save_to_db, search_stamps,
+                       validate_items)
 
 
 def stamp_add(request):
@@ -61,3 +62,7 @@ def stamp_list(request):
     return render(request, 'stamps/list.html', {
         'source': 'files', 'files': read_all_files(),
     })
+
+    def stamp_search(request):
+    stamps = search_stamps(request.GET.get('q', ''))
+    return render(request, 'stamps/_stamp_rows.html', {'stamps': stamps})

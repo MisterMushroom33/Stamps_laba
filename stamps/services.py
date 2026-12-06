@@ -17,6 +17,8 @@ CONDITIONS = dict(CONDITION_CHOICES)
 
 UNIQUE_FIELDS = ['title', 'country', 'year', 'face_value', 'series', 'condition']
 
+SEARCH_FIELDS = ['title', 'country', 'series', 'description']
+
 class DataError(Exception):
     def __init__(self, messages):
         self.messages = [messages] if isinstance(messages, str) else list(messages)
@@ -111,6 +113,17 @@ def save_to_db(data):
         defaults={'description': data['description']}, **lookup,
     )
     return created
+
+def search_stamps(query):
+    """Поиск без учёта регистра по текстовым полям марок из БД."""
+    query = query.strip().casefold()
+    stamps = Stamp.objects.all()
+    if not query:
+        return list(stamps)
+    return [
+        s for s in stamps
+        if any(query in getattr(s, field).casefold() for field in SEARCH_FIELDS)
+    ]
 
 def read_all_files():
     result = []
