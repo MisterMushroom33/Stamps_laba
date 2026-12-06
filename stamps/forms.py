@@ -37,10 +37,25 @@ class StampForm(forms.Form):
         return year
 
 
+STORAGE_CHOICES = [
+    ('file', 'В файл'),
+    ('db', 'В базу данных'),
+]
+
+
 class StampSaveForm(StampForm):
-    file_format = forms.ChoiceField(
-        label='Сохранить в формате', choices=FORMAT_CHOICES,
+    storage = forms.ChoiceField(
+        label='Куда сохранить', choices=STORAGE_CHOICES, initial='file',
     )
+    file_format = forms.ChoiceField(
+        label='Формат файла', choices=FORMAT_CHOICES, required=False,
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get('storage') == 'file' and not cleaned.get('file_format'):
+            self.add_error('file_format', 'Выберите формат файла.')
+        return cleaned
 
 
 class UploadForm(forms.Form):

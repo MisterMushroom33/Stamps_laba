@@ -1,26 +1,53 @@
 {% extends 'stamps/base.html' %}
 {% block content %}
-<h1>Содержимое файлов</h1>
-{% for file in files %}
-  <h3>{{ file.name }} ({{ file.format }})</h3>
-  {% if file.error %}
-    <p class="msg error">Файл повреждён или не соответствует формату: {{ file.error }}</p>
+<h1>Коллекция марок</h1>
+<p>
+  Источник данных:
+  <a href="{% url 'stamp_list' %}?source=files">{% if source == 'files' %}<b>Файлы JSON/XML</b>{% else %}Файлы JSON/XML{% endif %}</a>
+  |
+  <a href="{% url 'stamp_list' %}?source=db">{% if source == 'db' %}<b>База данных</b>{% else %}База данных{% endif %}</a>
+</p>
+
+{% if source == 'db' %}
+  {% if stamps %}
+  <table>
+    <tr>
+      <th>Название</th><th>Страна</th><th>Год</th><th>Номинал</th>
+      <th>Серия</th><th>Состояние</th><th>Описание</th>
+    </tr>
+    {% for s in stamps %}
+    <tr>
+      <td>{{ s.title }}</td><td>{{ s.country }}</td><td>{{ s.year }}</td>
+      <td>{{ s.face_value }}</td><td>{{ s.series }}</td>
+      <td>{{ s.get_condition_display }}</td><td>{{ s.description }}</td>
+    </tr>
+    {% endfor %}
+  </table>
   {% else %}
-    <table>
-      <tr>
-        <th>Название</th><th>Страна</th><th>Год</th><th>Номинал</th>
-        <th>Серия</th><th>Состояние</th><th>Описание</th>
-      </tr>
-      {% for s in file.stamps %}
-      <tr>
-        <td>{{ s.title }}</td><td>{{ s.country }}</td><td>{{ s.year }}</td>
-        <td>{{ s.face_value }}</td><td>{{ s.series }}</td>
-        <td>{{ s.condition_label }}</td><td>{{ s.description }}</td>
-      </tr>
-      {% endfor %}
-    </table>
+    <p>В базе данных пока нет ни одной марки.</p>
   {% endif %}
-{% empty %}
-  <p>На сервере нет ни одного файла с данными. Добавьте марку через форму или загрузите файл.</p>
-{% endfor %}
+{% else %}
+  {% for file in files %}
+    <h3>{{ file.name }} ({{ file.format }})</h3>
+    {% if file.error %}
+      <p class="msg error">Файл повреждён или не соответствует формату: {{ file.error }}</p>
+    {% else %}
+      <table>
+        <tr>
+          <th>Название</th><th>Страна</th><th>Год</th><th>Номинал</th>
+          <th>Серия</th><th>Состояние</th><th>Описание</th>
+        </tr>
+        {% for s in file.stamps %}
+        <tr>
+          <td>{{ s.title }}</td><td>{{ s.country }}</td><td>{{ s.year }}</td>
+          <td>{{ s.face_value }}</td><td>{{ s.series }}</td>
+          <td>{{ s.condition_label }}</td><td>{{ s.description }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    {% endif %}
+  {% empty %}
+    <p>На сервере нет ни одного файла с данными. Добавьте марку через форму или загрузите файл.</p>
+  {% endfor %}
+{% endif %}
 {% endblock %}

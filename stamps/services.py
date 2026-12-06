@@ -9,10 +9,13 @@ from django.conf import settings
 
 from .forms import CONDITION_CHOICES, StampForm
 
+from .models import Stamp
+
 FIELDS = ['title', 'country', 'year', 'face_value',
           'series', 'condition', 'description']
 CONDITIONS = dict(CONDITION_CHOICES)
 
+UNIQUE_FIELDS = ['title', 'country', 'year', 'face_value', 'series', 'condition']
 
 class DataError(Exception):
     def __init__(self, messages):
@@ -101,7 +104,13 @@ def save_stamps(stamps, fmt):
     (data_dir() / name).write_bytes(SERIALIZERS[fmt](stamps))
     return name
 
-
+def save_to_db(data):
+    """Добавляет марку в БД. Возвращает False, если такая запись уже есть."""
+    lookup = {field: data[field] for field in UNIQUE_FIELDS}
+    _, created = Stamp.objects.get_or_create(
+        defaults={'description': data['description']}, **lookup,
+    )
+    return created
 
 def read_all_files():
     result = []

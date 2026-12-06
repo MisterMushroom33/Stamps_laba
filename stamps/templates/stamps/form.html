@@ -6,4 +6,15 @@
   {{ form.as_p }}
   <button type="submit">{{ button }}</button>
 </form>
+
+<script>
+  const storage = document.getElementById('id_storage');
+  const fileFormat = document.getElementById('id_file_format');
+  if (storage && fileFormat) {
+    const row = fileFormat.closest('p');
+    const toggle = () => { row.style.display = storage.value === 'file' ? '' : 'none'; };
+    storage.addEventListener('change', toggle);
+    toggle();
+  }
+</script>
 {% endblock %}
