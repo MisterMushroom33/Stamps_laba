@@ -16,11 +16,11 @@ https://pulmen1.pythonanywhere.com
 
 ## Запуск локально
 
-python -m venv venv
-source venv/Scripts/activate
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py runserver
+    python -m venv venv
+    source venv/Scripts/activate
+    pip install -r requirements.txt
+    python manage.py migrate
+    python manage.py runserver
 
 ## Структура данных
 
@@ -40,12 +40,6 @@ python manage.py runserver
 - Файл проверяется в памяти до сохранения, поэтому невалидный файл не попадает на диск.
 - Вывод на страницу экранируется шаблонизатором Django.
 
-## Запуск
-
-    python -m venv venv
-    source venv/Scripts/activate
-    pip install -r requirements.txt
-    python manage.py runserver
 
 Сайт откроется по адресу http://127.0.0.1:8000/
 
