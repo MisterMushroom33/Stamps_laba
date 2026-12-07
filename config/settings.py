@@ -10,17 +10,21 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+SECRET_KEY = os.environ.get(
+    'DJANGO_SECRET_KEY',
+    'django-insecure-sv3d)2ph^92@uvzasq6^x=qfrjmm+xie)zfx0@#bm3q%*g=^yw',
+)
 
-SECRET_KEY = 'django-insecure-sv3d)2ph^92@uvzasq6^x=qfrjmm+xie)zfx0@#bm3q%*g=^yw'
+DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
 
-DEBUG = True
-
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+ALLOWED_HOSTS += [h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h]
 
 
 INSTALLED_APPS = [
